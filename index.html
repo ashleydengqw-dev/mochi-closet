@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mochi · 私人衣橱</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#49392e;background:radial-gradient(ellipse at top left,#fffdf9,transparent 75%),#efe6dc;font:16px system-ui;min-height:100dvh;display:grid;place-items:center}form{width:min(88vw,410px);text-align:center;padding:44px 28px 24px;border:1px solid #fff;background:#fffcf8;border-radius:20px;box-shadow:0 20px 70px #60462312}svg{width:74px}h1{font:34px Georgia,serif;letter-spacing:1px;margin:15px 0 4px}p{margin:0 0 34px;letter-spacing:6px;font-size:15px}input,button{border-radius:10px;padding:14px;font:inherit;width:100%;border:1px solid #d8cabb}button{margin:14px 0;background:#594638;color:white;cursor:pointer}output{display:block;min-height:26px;font-size:14px}iframe{border:0;position:fixed;inset:0;width:100%;height:100%}</style>
+<form><svg viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M32 12a8 8 0 1 1 10 8q-2 1-2 6L5 45q-4 5 3 5h64q7 0 3-5L40 26"/><path d="M24 35q16 9 32 0"/></svg><h1>Mochi</h1><p>私人衣橱</p><input id="pw" type="password" required placeholder="请输入衣橱密码" aria-label="衣橱密码" autocomplete="current-password"><button>打开衣橱</button><output id="msg"></output></form>
+<script>
+const form=document.querySelector('form'),btn=document.querySelector('button'),enc=new TextEncoder()
+form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;btn.disabled=true;msg.textContent='正在解锁…'
+let unlocked=false
+try{
+const base=await crypto.subtle.importKey('raw',enc.encode(pw.value.trim()),'PBKDF2',false,['deriveKey'])
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from('1f232529edbdb14f2fb2331541753700'.match(/../g),s=>parseInt(s,16))},base,{name:'AES-GCM',length:256},false,['decrypt'])
+async function read(file){let res=await fetch(file+'.bin?v=1f232529edbdb14f2fb2331541753700');if(!res.ok)throw Error();let ar=new Uint8Array(await res.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:ar.slice(0,12)},key,ar.slice(12))}
+let {page,sizes,n}=JSON.parse(new TextDecoder().decode(await read('entry')))
+unlocked=true;pw.value='';msg.textContent='正在加载衣橱…'
+const data=new Blob(await Promise.all(Array.from({length:n},(_,i)=>read('part'+i))))
+let pos=0,urls=sizes.map(size=>{let from=pos;pos+=size;return URL.createObjectURL(data.slice(from,pos,'image/webp'))})
+let frame=document.createElement('iframe');frame.title='我的衣橱';frame.srcdoc=page.replace(/IMGREF(\d+)END/g,(_,i)=>urls[i]);form.replaceWith(frame)
+}catch(ex){msg.textContent=!unlocked&&ex.name==='OperationError'?'密码不正确，请重新输入':'加载失败，请检查网络后重试';btn.disabled=false;pw.select()}}
+</script></html>
