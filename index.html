@@ -7,8 +7,8 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;btn.disabled=t
 let unlocked=false
 try{
 const base=await crypto.subtle.importKey('raw',enc.encode(pw.value.trim()),'PBKDF2',false,['deriveKey'])
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from('e1c7607808d936475a8f28f7d689fd60'.match(/../g),s=>parseInt(s,16))},base,{name:'AES-GCM',length:256},false,['decrypt'])
-async function read(file){let res=await fetch(file+'.bin?v=e1c7607808d936475a8f28f7d689fd60');if(!res.ok)throw Error();let ar=new Uint8Array(await res.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:ar.slice(0,12)},key,ar.slice(12))}
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from('6ab9130fc8b36abb56c64554fb21361f'.match(/../g),s=>parseInt(s,16))},base,{name:'AES-GCM',length:256},false,['decrypt'])
+async function read(file){let res=await fetch(file+'.bin?v=6ab9130fc8b36abb56c64554fb21361f');if(!res.ok)throw Error();let ar=new Uint8Array(await res.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:ar.slice(0,12)},key,ar.slice(12))}
 let {page,sizes,n}=JSON.parse(new TextDecoder().decode(await read('entry')))
 unlocked=true;pw.value='';msg.textContent='正在加载衣橱…'
 const data=new Blob(await Promise.all(Array.from({length:n},(_,i)=>read('part'+i))))
